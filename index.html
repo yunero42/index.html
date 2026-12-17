@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M-1Ea-Mr Daten, Grössen und Prozente – Lernapp</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --ok: #16a34a;
+    --ok-bg: #f0fdf4;
+    --err: #dc2626;
+    --err-bg: #fef2f2;
+    --warn: #d97706;
+    --warn-bg: #fffbeb;
+    --focus: #3b82f6;
+    --radius: 14px;
+    --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --ok: #4ade80;
+      --ok-bg: #052e16;
+      --err: #f87171;
+      --err-bg: #450a0a;
+      --warn: #fbbf24;
+      --warn-bg: #451a03;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+  }
+  [data-theme="dark"] {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --border: #334155;
+    --primary: #3b82f6;
+    --primary-hover: #60a5fa;
+    --ok: #4ade80;
+    --ok-bg: #052e16;
+    --err: #f87171;
+    --err-bg: #450a0a;
+    --warn: #fbbf24;
+    --warn-bg: #451a03;
+    --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  button, input, select { font: inherit; color: inherit; }
+  button:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+  header {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .header-inner {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 0.75rem 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .brand { font-weight: 800; font-size: 1.1rem; display: flex; align-items: center; gap: 0.5rem; }
+  .brand span { color: var(--primary); }
+  nav { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  nav button {
+    background: transparent;
+    border: 1px solid transparent;
+    padding: 0.45rem 0.75rem;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+  nav button:hover { background: var(--bg); color: var(--text); }
+  nav button.active {
+    background: var(--primary);
+    color: #fff;
+  }
+  .badge {
+    display: inline-block;
+    padding: 0.12rem 0.45rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    background: var(--err);
+    color: #fff;
+    margin-left: 0.25rem;
+  }
+  main {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 1.25rem 1rem 3rem;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    box-shadow: var(--shadow);
+    margin-bottom: 1rem;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 0.9rem;
+  }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+  .between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; }
+  h1 { font-size: 1.45rem; margin-bottom: 0.35rem; }
+  h2 { font-size: 1.2rem; margin-bottom: 0.5rem; }
+  h3 { font-size: 1.02rem; margin-bottom: 0.35rem; }
+  p.muted, .muted { color: var(--muted); font-size: 0.92rem; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.6rem 1rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.95rem;
+    min-height: 44px;
+  }
+  .btn:hover { filter: brightness(0.97); }
+  .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-danger { background: var(--err); color: #fff; border-color: var(--err); }
+  .btn-sm { padding: 0.4rem 0.7rem; min-height: 36px; font-size: 0.86rem; }
+  .progress-wrap {
+    height: 10px;
+    background: var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 0.45rem 0;
+  }
+  .progress-bar { height: 100%; background: var(--primary); transition: width 0.25s ease; }
+  .pill {
+    display: inline-block;
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  .pill-new { background: var(--border); color: var(--muted); }
+  .pill-almost { background: var(--warn-bg); color: var(--warn); }
+  .pill-ok { background: var(--ok-bg); color: var(--ok); }
+  .pill-err { background: var(--err-bg); color: var(--err); }
+  .goal-card {
+    border-left: 5px solid var(--goal-color, var(--primary));
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.65rem;
+  }
+  .input-box {
+    width: 100%;
+    max-width: 320px;
+    padding: 0.65rem 0.85rem;
+    border-radius: 10px;
+    border: 2px solid var(--border);
+    background: var(--bg);
+    font-size: 1.05rem;
+    min-height: 46px;
+  }
+  .option-btn {
+    width: 100%;
+    text-align: left;
+    padding: 0.75rem 1rem;
+    border-radius: 10px;
+    border: 2px solid var(--border);
+    background: var(--bg);
+    cursor: pointer;
+    font-size: 0.98rem;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .option-btn:hover { border-color: var(--primary); }
+  .option-btn.selected { border-color: var(--primary); background: rgba(37,99,235,0.1); }
+  .option-btn.correct { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); font-weight: 700; }
+  .option-btn.wrong { border-color: var(--err); background: var(--err-bg); color: var(--err); }
+  .feedback {
+    margin-top: 0.9rem;
+    padding: 0.85rem 1rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  .feedback.ok { background: var(--ok-bg); border-color: var(--ok); color: var(--text); }
+  .feedback.err { background: var(--err-bg); border-color: var(--err); color: var(--text); }
+  .feedback.warn { background: var(--warn-bg); border-color: var(--warn); color: var(--text); }
+  .notice {
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    border: 1px solid var(--warn);
+    background: var(--warn-bg);
+    margin-bottom: 1rem;
+  }
+  .marks { display: flex; gap: 0.3rem; margin: 0.35rem 0; }
+  .mark {
+    width: 24px; height: 24px; border-radius: 6px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; font-weight: 800;
+    background: var(--border); color: var(--muted);
+  }
+  .mark.ok { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok); }
+  .mark.err { background: var(--err-bg); color: var(--err); border: 1px solid var(--err); }
+  table { width: 100%; border-collapse: collapse; margin: 0.6rem 0; font-size: 0.94rem; }
+  th, td { border: 1px solid var(--border); padding: 0.5rem 0.65rem; text-align: left; }
+  th { background: var(--bg); font-weight: 700; }
+  .svg-wrap { margin: 0.8rem 0; overflow-x: auto; }
+  .footer-note {
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.86rem;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  @media print {
+    header, .no-print, nav, .footer-note { display: none !important; }
+    body { background: #fff; color: #000; }
+    .card { box-shadow: none; border: 1px solid #999; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">📐 Mathe-Trainer <span>M-1Ea-Mr</span></div>
+    <nav id="nav-bar" aria-label="Hauptnavigation"></nav>
+    <div class="row">
+      <button class="btn btn-sm" id="theme-toggle" type="button" aria-label="Hell-/Dunkelmodus umschalten">🌓</button>
+    </div>
+  </div>
+</header>
+
+<main id="app" tabindex="-1"></main>
+
+<script>
+(function() {
+  "use strict";
+
+  const STORAGE_KEY = "mathe_lernapp_m1ea_v2";
+
+  // 20 exakte Lernziele aus Blatt 1 (Grössen, Zeit, Prozente) & Blatt 2 (Daten, Diagramme, Brüche)
+  const GOALS = [
+    // Blatt 1 (12 Ziele)
+    { id: "G1.1", sheet: 1, color: "#2563eb", text: "die Länge von Gegenständen abschätzen und eine passende Masseinheit wählen.",
+      tip: "Merkhilfe: Ameise ≈ mm, Stift ≈ cm, Türhöhe ≈ 2 m, Schulweg ≈ km." },
+    { id: "G1.2", sheet: 1, color: "#1d4ed8", text: "Längen in die nächstgrössere und die nächstkleinere Masseinheit umrechnen, ebenso von cm in m und umgekehrt.",
+      tip: "1 km = 1000 m, 1 m = 10 dm = 100 cm, 1 cm = 10 mm." },
+    { id: "G1.3", sheet: 1, color: "#0284c7", text: "den Inhalt von Gegenständen (Hohlmasse) abschätzen und eine passende Masseinheit wählen.",
+      tip: "Teelöffel ≈ 5 ml, Glas ≈ 2–3 dl, Trinkflasche ≈ 0.5–1 l, Badewanne ≈ 150 l." },
+    { id: "G1.4", sheet: 1, color: "#0369a1", text: "Hohlmasse in die nächstgrössere und die nächstkleinere Masseinheit umrechnen, ebenso von cl in l, von ml in l und umgekehrt.",
+      tip: "1 hl = 100 l, 1 l = 10 dl = 100 cl = 1000 ml." },
+    { id: "G1.5", sheet: 1, color: "#0891b2", text: "das Gewicht von Gegenständen abschätzen und eine passende Masseinheit wählen.",
+      tip: "Büroklammer ≈ 1 g, Apfel ≈ 150 g, Velo ≈ 12–15 kg, Auto ≈ 1.5 t." },
+    { id: "G1.6", sheet: 1, color: "#0d9488", text: "Gewichte in die nächstgrössere und die nächstkleinere Masseinheit umrechnen.",
+      tip: "1 t = 1000 kg, 1 kg = 1000 g, 1 g = 1000 mg. Falle: 1.4 kg = 1400 g (nicht 14 g!)." },
+    { id: "G1.7", sheet: 1, color: "#059669", text: "erklären, wo unsere Zeitmessung 10-teilig, 60-teilig, 24-teilig und 7-teilig ist.",
+      tip: "10-teilig: Zehntelsekunden/Jahrzehnt; 60-teilig: s→min→h; 24-teilig: h→Tag; 7-teilig: Tage→Woche." },
+    { id: "G1.8", sheet: 1, color: "#16a34a", text: "Zeiten in Stunden, Minuten und Sekunden umrechnen.",
+      tip: "Achtung 60er-System: 0.5 h = 30 min (nicht 50 min!). 1 h = 60 min = 3600 s." },
+    { id: "G1.9", sheet: 1, color: "#65a30d", text: "Zeiten addieren und subtrahieren.",
+      tip: "Sekunden und Minuten getrennt rechnen. Übertrag ab 60 Sekunden oder 60 Minuten." },
+    { id: "G1.10", sheet: 1, color: "#ca8a04", text: "den Prozentbegriff an der Körpergrösse und am «Anteilsstab» erklären.",
+      tip: "100% ist das Ganze (z.B. ganze Körpergrösse oder voller Stab). 50% = Hälfte, 25% = Viertel." },
+    { id: "G1.11", sheet: 1, color: "#ea580c", text: "prozentuale Anteile von Grössen berechnen.",
+      tip: "1% = ÷ 100. Dann mit dem Prozentsatz multiplizieren. Danach Einheit prüfen (z.B. g → mg)." },
+    { id: "G1.12", sheet: 1, color: "#dc2626", text: "Prozente in Brüche umrechnen und Brüche als Prozente darstellen.",
+      tip: "Zuerst als Hundertstel schreiben und kürzen. Bsp.: 35% = 35/100 = 7/20." },
+    // Blatt 2 (8 Ziele)
+    { id: "G2.1", sheet: 2, color: "#9333ea", text: "Daten auszählen und in einer Tabelle mit oder ohne Gruppen übersichtlich darstellen.",
+      tip: "Strichliste machen, danach Häufigkeiten zählen und die Gesamtsumme prüfen." },
+    { id: "G2.2", sheet: 2, color: "#7e22ce", text: "Daten aus einer Tabelle in einem Säulendiagramm darstellen.",
+      tip: "Achsen beschriften, gleichmässige Abstände und Säulenbreiten einhalten." },
+    { id: "G2.3", sheet: 2, color: "#6d28d9", text: "aus einem Säulendiagramm Aussagen herauslesen und sie korrekt formulieren, auch mit gekürzten und ungekürzten Brüchen.",
+      tip: "Immer genau prüfen, worauf sich der Bruch bezieht (ganze Klasse oder nur Mädchen/Knaben?)." },
+    { id: "G2.4", sheet: 2, color: "#4f46e5", text: "Bruchteile von einem Ganzen berechnen (zum Beispiel 2/3 von 21).",
+      tip: "Durch den Nenner teilen, dann mit dem Zähler malnehmen." },
+    { id: "G2.5", sheet: 2, color: "#4338ca", text: "an einem Beispiel erklären, was ein Liniendiagramm ist.",
+      tip: "Ein Liniendiagramm zeigt Veränderungen über die Zeit (z.B. Temperatur oder Ausleihen pro Monat)." },
+    { id: "G2.6", sheet: 2, color: "#3b82f6", text: "Daten aus einer Tabelle in einem Liniendiagramm darstellen.",
+      tip: "Jedes Wertepaar als Punkt eintragen und Punkte von links nach rechts mit Strecken verbinden." },
+    { id: "G2.7", sheet: 2, color: "#0284c7", text: "aus einem Liniendiagramm Punkte herauslesen und sie in einer Tabelle darstellen.",
+      tip: "Am Monat/Zeitpunkt senkrecht hochfahren, dann waagrecht zur y-Achse ablesen." },
+    { id: "G2.8", sheet: 2, color: "#0d9488", text: "Zu- und Abnahmen in einem Liniendiagramm feststellen und beschreiben.",
+      tip: "Steigend = Zunahme (+), fallend = Abnahme (−). Die steilste Strecke zeigt die grösste Änderung." }
+  ];
+
+  // Mündliche Erklärkarten (für die Erklär-Ziele)
+  const ORAL_CARDS = [
+    {
+      goalId: "G1.7",
+      q: "Erkläre, wo unsere Zeitmessung 10-teilig, 60-teilig, 24-teilig und 7-teilig ist.",
+      a: "Unsere Zeitmessung ist 10-teilig bei Bruchteilen von Sekunden (Zehntel-, Hundertstelsekunden) sowie bei Jahrzehnten und Jahrhunderten. Sie ist 60-teilig bei Sekunden zu Minuten und Minuten zu Stunden. 24-teilig ist sie bei Stunden zu einem Tag, und 7-teilig bei Tagen zu einer Woche."
+    },
+    {
+      goalId: "G1.10",
+      q: "Erkläre den Prozentbegriff am «Anteilsstab» und an der Körpergrösse.",
+      a: "Prozent bedeutet «von Hundert». Das Ganze – also der gesamte Anteilsstab oder die ganze Körpergrösse – entspricht 100%. Ein Teil davon, wie zum Beispiel die halbe Körpergrösse oder der halbe Stab, ist 50%; ein Viertel ist 25% und ein Zehntel ist 10%."
+    },
+    {
+      goalId: "G2.5",
+      q: "Erkläre an einem Beispiel, was ein Liniendiagramm ist und wofür man es verwendet.",
+      a: "Ein Liniendiagramm stellt Daten als Punkte dar, die mit Linien verbunden sind. Man verwendet es, um Veränderungen über die Zeit zu zeigen – zum Beispiel die Anzahl ausgeliehener Comics in der Schulbibliothek von August bis Juni oder den Temperaturverlauf an einem Tag."
+    }
+  ];
+
+  // Standard-Zustand
+  function defaultState() {
+    return {
+      theme: "auto",
+      goals: {}, // id -> { correctCount: 0, last6: [] }
+      openMistakes: [], // array of task objects
+      testResults: {}, // testId -> { score, max, pct, grade, date }
+      oralKnown: {} // goalId -> true/false
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      const parsed = JSON.parse(raw);
+      return Object.assign(defaultState(), parsed);
+    } catch (e) {
+      return defaultState();
+    }
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  let state = loadState();
+  let currentTab = "overview";
+  let practiceGoalId = null;
+  let practiceTask = null;
+  let practiceFeedback = null;
+  let practiceStreak = 0;
+  let lastTaskType = null;
+  let mistTrainingQueue = [];
+  let isMistakeMode = false;
+
+  // Test-Zustand
+  let activeTest = null; // { id, title, tasks, idx, answers, timeLeft, timerId, finished }
+  let skipConfirm = false;
+  let deleteConfirm = false;
+
+  // Hilfsfunktionen
+  function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+  function fmtNum(n) { return String(Math.round(n * 1000) / 1000).replace(/\.0+$/, ""); }
+  function parseNum(s) {
+    if (s == null) return NaN;
+    const clean = String(s).trim().replace(/'/g, "").replace(",", ".").replace("%", "");
+    if (!clean) return NaN;
+    return Number(clean);
+  }
+  function normText(s) {
+    return String(s || "").trim().toLowerCase()
+      .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss");
+  }
+  function swissGrade(points, max) {
+    if (max <= 0) return 1;
+    const raw = (points / max) * 5 + 1;
+    return Math.min(6, Math.max(1, Math.round(raw * 2) / 2));
+  }
+  function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+
+  function goalStats(id) {
+    if (!state.goals[id]) state.goals[id] = { correctCount: 0, last6: [] };
+    return state.goals[id];
+  }
+  function goalOpenMistakes(id) {
+    return state.openMistakes.filter(m => m.goalId === id);
+  }
+  function goalStatus(id) {
+    const st = goalStats(id);
+    const open = goalOpenMistakes(id).length;
+    if (st.last6.length === 0) return { label: "Noch nicht geübt", cls: "pill-new" };
+    if (open > 0) return { label: "Wiederholen", cls: "pill-err" };
+    const last3 = st.last6.slice(-3);
+    if (last3.length === 3 && last3.every(Boolean)) return { label: "Sicher", cls: "pill-ok" };
+    return { label: "Fast sicher", cls: "pill-almost" };
+  }
+  function recordAnswer(task, isCorrect) {
+    const st = goalStats(task.goalId);
+    st.last6.push(isCorrect);
+    if (st.last6.length > 6) st.last6.shift();
+    if (isCorrect) {
+      st.correctCount = (st.correctCount || 0) + 1;
+      // Aus offenen Fehlern entfernen, falls genau diese Aufgabe gelöst wurde
+      const idx = state.openMistakes.findIndex(m => m.prompt === task.prompt && m.goalId === task.goalId);
+      if (idx >= 0) state.openMistakes.splice(idx, 1);
+    } else {
+      const exists = state.openMistakes.some(m => m.prompt === task.prompt && m.goalId === task.goalId);
+      if (!exists) state.openMistakes.push(task);
+    }
+    saveState();
+  }
+
+  // SVG Generatoren
+  function svgBarChart(labels, values, title) {
+    const maxV = Math.max(...values, 1);
+    const w = 380, h = 190, padL = 34, padB = 34, padT = 28;
+    const plotW = w - padL - 12, plotH = h - padB - padT;
+    const bw = Math.min(48, plotW / labels.length - 10);
+    let bars = "";
+    labels.forEach((lab, i) => {
+      const x = padL + i * (plotW / labels.length) + ((plotW / labels.length) - bw) / 2;
+      const bh = (values[i] / maxV) * plotH;
+      const y = padT + plotH - bh;
+      bars += `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="4" fill="#3b82f6"/>`;
+      bars += `<text x="${x + bw/2}" y="${y - 4}" text-anchor="middle" font-size="11" fill="currentColor" font-weight="700">${values[i]}</text>`;
+      bars += `<text x="${x + bw/2}" y="${h - 12}" text-anchor="middle" font-size="11" fill="currentColor">${lab}</text>`;
+    });
+    return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${title}" style="max-width:100%;height:auto;">
+      <text x="${w/2}" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">${title}</text>
+      <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT+plotH}" stroke="currentColor" stroke-opacity="0.4"/>
+      <line x1="${padL}" y1="${padT+plotH}" x2="${w-8}" y2="${padT+plotH}" stroke="currentColor" stroke-opacity="0.4"/>
+      ${bars}
+    </svg>`;
+  }
+
+  function svgLineChart(labels, values, title) {
+    const maxV = Math.max(...values, 10);
+    const w = 400, h = 190, padL = 36, padB = 34, padT = 28;
+    const plotW = w - padL - 18, plotH = h - padB - padT;
+    const stepX = plotW / (labels.length - 1 || 1);
+    const pts = values.map((v, i) => ({ x: padL + i * stepX, y: padT + plotH - (v / maxV) * plotH, v }));
+    const poly = pts.map(p => `${p.x},${p.y}`).join(" ");
+    let dots = "";
+    pts.forEach((p, i) => {
+      dots += `<circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#2563eb"/>`;
+      dots += `<text x="${p.x}" y="${p.y - 8}" text-anchor="middle" font-size="10" fill="currentColor">${p.v}</text>`;
+      dots += `<text x="${p.x}" y="${h - 12}" text-anchor="middle" font-size="10" fill="currentColor">${labels[i]}</text>`;
+    });
+    return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${title}" style="max-width:100%;height:auto;">
+      <text x="${w/2}" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">${title}</text>
+      <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT+plotH}" stroke="currentColor" stroke-opacity="0.35"/>
+      <line x1="${padL}" y1="${padT+plotH}" x2="${w-12}" y2="${padT+plotH}" stroke="currentColor" stroke-opacity="0.35"/>
+      <polyline fill="none" stroke="#2563eb" stroke-width="2.5" points="${poly}"/>
+      ${dots}
+    </svg>`;
+  }
+
+  // Aufgabengeneratoren (Anti-Spoiler: Format-Beispiele nutzen nur Platzhalterwerte)
+  function generateTask(goalId) {
+    switch (goalId) {
+      case "G1.1": {
+        const items = [
+          { q: "Welche Masseinheit passt am besten zur Höhe einer Zimmertür?", a: "m", opts: ["mm", "cm", "m", "km"], r: "Eine Tür ist etwa 2 m hoch." },
+          { q: "Welche Masseinheit passt am besten zur Dicke einer Münze?", a: "mm", opts: ["mm", "cm", "m", "km"], r: "Eine Münze ist nur etwa 2 mm dick." },
+          { q: "Welche Masseinheit passt am besten für den Schulweg von Therwil nach Basel?", a: "km", opts: ["mm", "cm", "m", "km"], r: "Ortsabstände gibt man in Kilometern (km) an." },
+          { q: "Welche Masseinheit passt am besten zur Länge eines Bleistifts?", a: "cm", opts: ["mm", "cm", "m", "km"], r: "Ein neuer Bleistift ist etwa 17 cm lang." }
+        ];
+        const it = pick(items);
+        return { goalId, type: "single", prompt: it.q, options: shuffle(it.opts), answer: it.a, reason: it.r };
+      }
+      case "G1.2": {
+        const m = pick([
+          () => { const v = rand(12, 85) * 100; return { p: `Wandle um: ${v} m = ____ km`, a: v / 1000, u: "km", r: "1 km = 1000 m, also durch 1000 teilen." }; },
+          () => { const v = rand(15, 95) / 10; return { p: `Wandle um: ${v} m = ____ cm`, a: Math.round(v * 100), u: "cm", r: "1 m = 100 cm, also mal 100 rechnen." }; },
+          () => { const v = rand(25, 240); return { p: `Wandle um: ${v} mm = ____ cm`, a: v / 10, u: "cm", r: "1 cm = 10 mm, also durch 10 teilen." }; }
+        ])();
+        return { goalId, type: "number", prompt: m.p, unit: m.u, answer: m.a, tol: 0.001, placeholder: "z.B. 1.5", reason: m.r };
+      }
+      case "G1.3": {
+        const items = [
+          { q: "Welche Einheit passt am besten zum Inhalt eines Teelöffels?", a: "ml", opts: ["ml", "dl", "l", "hl"], r: "Ein Teelöffel fasst etwa 5 ml." },
+          { q: "Welche Einheit passt am besten zum Inhalt eines Trinkglases?", a: "dl", opts: ["ml", "dl", "l", "hl"], r: "Ein normales Glas fasst etwa 2 bis 3 dl." },
+          { q: "Welche Einheit passt am besten zum Inhalt einer Badewanne?", a: "l", opts: ["ml", "cl", "l", "hl"], r: "Eine Badewanne fasst etwa 150 l." }
+        ];
+        const it = pick(items);
+        return { goalId, type: "single", prompt: it.q, options: shuffle(it.opts), answer: it.a, reason: it.r };
+      }
+      case "G1.4": {
+        const m = pick([
+          () => { const v = rand(2, 9) * 10; return { p: `Wandle um: ${v} cl = ____ l`, a: v / 100, u: "l", r: "1 l = 100 cl, also durch 100 teilen." }; },
+          () => { const v = rand(15, 45) / 10; return { p: `Wandle um: ${v} hl = ____ l`, a: Math.round(v * 100), u: "l", r: "1 hl = 100 l, also mal 100 rechnen." }; },
+          () => { const v = rand(250, 1750); return { p: `Wandle um: ${v} ml = ____ l`, a: v / 1000, u: "l", r: "1 l = 1000 ml, also durch 1000 teilen." }; }
+        ])();
+        return { goalId, type: "number", prompt: m.p, unit: m.u, answer: m.a, tol: 0.001, placeholder: "z.B. 0.5", reason: m.r };
+      }
+      case "G1.5": {
+        const items = [
+          { q: "Welche Gewichtseinheit passt am besten für ein Fahrrad (Velo)?", a: "kg", opts: ["mg", "g", "kg", "t"], r: "Ein Velo wiegt etwa 12 bis 15 kg." },
+          { q: "Welche Gewichtseinheit passt am besten für einen Apfel?", a: "g", opts: ["mg", "g", "kg", "t"], r: "Ein Apfel wiegt rund 150 g." },
+          { q: "Welche Gewichtseinheit passt am besten für ein Auto?", a: "t", opts: ["mg", "g", "kg", "t"], r: "Ein Auto wiegt etwa 1.5 t." }
+        ];
+        const it = pick(items);
+        return { goalId, type: "single", prompt: it.q, options: shuffle(it.opts), answer: it.a, reason: it.r };
+      }
+      case "G1.6": {
+        const m = pick([
+          () => { const v = rand(12, 38) / 10; return { p: `Wandle um: ${v} kg = ____ g`, a: Math.round(v * 1000), u: "g", r: "1 kg = 1000 g, also mal 1000 rechnen." }; },
+          () => { const v = rand(250, 950); return { p: `Wandle um: ${v} kg = ____ t`, a: v / 1000, u: "t", r: "1 t = 1000 kg, also durch 1000 teilen." }; },
+          () => { const v = rand(2, 9) * 100; return { p: `Wandle um: ${v} mg = ____ g`, a: v / 1000, u: "g", r: "1 g = 1000 mg, also durch 1000 teilen." }; }
+        ])();
+        return { goalId, type: "number", prompt: m.p, unit: m.u, answer: m.a, tol: 0.001, placeholder: "z.B. 1200", reason: m.r };
+      }
+      case "G1.7": {
+        const items = [
+          { q: "Wo ist unsere Zeitmessung 60-teilig?", a: "Sekunden → Minuten → Stunden", opts: ["Sekunden → Minuten → Stunden", "Stunden → Tage", "Tage → Wochen", "Zehntelsekunden → Sekunden"], r: "60 s = 1 min und 60 min = 1 h." },
+          { q: "Wo ist unsere Zeitmessung 24-teilig?", a: "Stunden → Tag", opts: ["Stunden → Tag", "Minuten → Stunde", "Tage → Woche", "Jahre → Jahrzehnt"], r: "Ein Tag hat 24 Stunden." },
+          { q: "Wo ist unsere Zeitmessung 7-teilig?", a: "Tage → Woche", opts: ["Tage → Woche", "Stunden → Tag", "Wochen → Monat", "Sekunden → Minute"], r: "Eine Woche hat 7 Tage." }
+        ];
+        const it = pick(items);
+        return { goalId, type: "single", prompt: it.q, options: shuffle(it.opts), answer: it.a, reason: it.r };
+      }
+      case "G1.8": {
+        const m = pick([
+          () => { const h = rand(1, 4) + 0.5; return { p: `Wie viele Minuten sind ${h} h?`, a: Math.round(h * 60), u: "min", r: `${h} · 60 min = ${Math.round(h * 60)} min.` }; },
+          () => { const mins = rand(2, 5) * 60 + pick([10, 15, 25, 40]); return { p: `Wie viele Minuten sind ${Math.floor(mins/60)} h ${mins%60} min?`, a: mins, u: "min", r: `${Math.floor(mins/60)} · 60 + ${mins%60} = ${mins} min.` }; },
+          () => { const s = pick([120, 180, 240, 300, 7200]); return { p: s === 7200 ? "Wie viele Stunden sind 7200 s?" : `Wie viele Minuten sind ${s} s?`, a: s === 7200 ? 2 : s / 60, u: s === 7200 ? "h" : "min", r: "1 min = 60 s, 1 h = 3600 s." }; }
+        ])();
+        return { goalId, type: "number", prompt: m.p, unit: m.u, answer: m.a, tol: 0.001, placeholder: "Zahl eingeben", reason: m.r };
+      }
+      case "G1.9": {
+        const m1 = rand(6, 12), s1 = rand(25, 55);
+        const m2 = rand(6, 12), s2 = rand(25, 55);
+        const totS = (m1 * 60 + s1) + (m2 * 60 + s2);
+        const ans = `${Math.floor(totS/60)}:${String(totS%60).padStart(2,"0")}`;
+        return {
+          goalId, type: "text",
+          prompt: `Addiere die zwei Zeiten (Format mm:ss): ${m1}:${String(s1).padStart(2,"0")} + ${m2}:${String(s2).padStart(2,"0")}`,
+          answer: ans,
+          placeholder: "z.B. 12:34",
+          reason: `Sekunden: ${s1}+${s2}=${s1+s2} s (Übertrag bei 60). Ergebnis: ${ans}.`
+        };
+      }
+      case "G1.10": {
+        const items = [
+          { q: "Auf einem Anteilsstab entspricht das Ganze (der volle Stab) genau...", a: "100%", opts: ["10%", "50%", "100%", "1000%"], r: "Das Ganze sind immer 100%." },
+          { q: "Wenn 50% der Körpergrösse 80 cm sind, wie gross ist die ganze Körpergrösse?", a: "160 cm", opts: ["40 cm", "120 cm", "160 cm", "200 cm"], r: "50% ist die Hälfte, also 80 cm · 2 = 160 cm." }
+        ];
+        const it = pick(items);
+        return { goalId, type: "single", prompt: it.q, options: shuffle(it.opts), answer: it.a, reason: it.r };
+      }
+      case "G1.11": {
+        const pairs = [
+          { p: 30, base: 500, u: "m", a: 150 },
+          { p: 20, base: 45, u: "kg", a: 9 },
+          { p: 75, base: 4, u: "h", targetU: "min", a: 180 },
+          { p: 15, base: 4.2, u: "g", targetU: "mg", a: 630 },
+          { p: 65, base: 340, u: "l", a: 221 }
+        ];
+        const it = pick(pairs);
+        const tu = it.targetU || it.u;
+        return {
+          goalId, type: "number",
+          prompt: `Berechne: ${it.p}% von ${it.base} ${it.u} = ____ ${tu}`,
+          unit: tu, answer: it.a, tol: 0.01, placeholder: "Zahl eingeben",
+          reason: `1% von ${it.base} ${it.u} berechnen, mal ${it.p} nehmen und ggf. in ${tu} umwandeln → ${it.a} ${tu}.`
+        };
+      }
+      case "G1.12": {
+        const list = [
+          { pct: 25, frac: "1/4" }, { pct: 10, frac: "1/10" }, { pct: 60, frac: "3/5" },
+          { pct: 75, frac: "3/4" }, { pct: 35, frac: "7/20" }, { pct: 8, frac: "2/25" }
+        ];
+        const it = pick(list);
+        if (Math.random() < 0.5) {
+          return {
+            goalId, type: "number",
+            prompt: `Schreibe den Bruch ${it.frac} als Prozentzahl (ohne %-Zeichen):`,
+            unit: "%", answer: it.pct, tol: 0.01, placeholder: "z.B. 50",
+            reason: `${it.frac} auf Hundertstel erweitern ergibt ${it.pct}/100 = ${it.pct}%.`
+          };
+        }
+        return {
+          goalId, type: "text",
+          prompt: `Schreibe ${it.pct}% als gekürzten Bruch (Format z/n):`,
+          answer: it.frac, placeholder: "z.B. 1/2",
+          reason: `${it.pct}% = ${it.pct}/100. Vollständig gekürzt ergibt das ${it.frac}.`
+        };
+      }
+      case "G2.1": {
+        const a = rand(3, 7), b = rand(2, 6), c = rand(4, 8);
+        return {
+          goalId, type: "number",
+          prompt: `In einer Strichliste wurden ${a} Äpfel, ${b} Birnen und ${c} Bananen gezählt. Wie gross ist die Gesamtzahl in der Tabelle?`,
+          unit: "Stück", answer: a + b + c, tol: 0, placeholder: "Summe eingeben",
+          reason: `${a} + ${b} + ${c} = ${a + b + c}.`
+        };
+      }
+      case "G2.2": {
+        const labels = ["Rot", "Blau", "Grün", "Gelb"];
+        const vals = [rand(2, 8), rand(2, 8), rand(2, 8), rand(2, 8)];
+        const idx = rand(0, 3);
+        return {
+          goalId, type: "number",
+          prompt: `Wie hoch ist die Säule für «${labels[idx]}» in diesem Säulendiagramm?`,
+          svg: svgBarChart(labels, vals, "Lieblingsfarben"),
+          unit: "Personen", answer: vals[idx], tol: 0, placeholder: "Zahl ablesen",
+          reason: `Die Säule für ${labels[idx]} endet bei ${vals[idx]}.`
+        };
+      }
+      case "G2.3": {
+        const labels = ["Apfel", "Gipfeli", "Nüsse", "Joghurt", "Riegel"];
+        const vals = [6, 8, 3, 5, 2]; // Summe = 24
+        const it = pick([
+          { q: "Ein Drittel (1/3) isst am liebsten Gipfeli.", ok: true, r: "8 von 24 = 8/24 = 1/3." },
+          { q: "Ein Viertel (1/4) isst am liebsten Äpfel.", ok: true, r: "6 von 24 = 6/24 = 1/4." },
+          { q: "Joghurt ist beliebter als Äpfel.", ok: false, r: "Joghurt hat 5, Äpfel haben 6." },
+          { q: "Weniger als ein Zehntel isst am liebsten Riegel.", ok: true, r: "2/24 = 1/12, und 1/12 < 1/10." }
+        ]);
+        return {
+          goalId, type: "single",
+          prompt: `Prüfe die Aussage zum Diagramm (Total 24 Personen): «${it.q}»`,
+          svg: svgBarChart(labels, vals, "Lieblings-Znüni"),
+          options: ["Richtig", "Falsch"],
+          answer: it.ok ? "Richtig" : "Falsch",
+          reason: it.r
+        };
+      }
+      case "G2.4": {
+        const base = pick([21, 24, 30, 36, 40]);
+        const den = base % 3 === 0 ? 3 : 4;
+        const num = den === 3 ? pick([1, 2]) : pick([1, 3]);
+        const ans = (base / den) * num;
+        return {
+          goalId, type: "number",
+          prompt: `Berechne: ${num}/${den} von ${base}`,
+          unit: "", answer: ans, tol: 0, placeholder: "Zahl eingeben",
+          reason: `${base} ÷ ${den} = ${base / den}; dann · ${num} = ${ans}.`
+        };
+      }
+      case "G2.5": {
+        return {
+          goalId, type: "single",
+          prompt: "Wofür eignet sich ein Liniendiagramm am besten?",
+          options: shuffle([
+            "Um eine Entwicklung oder Veränderung über die Zeit zu zeigen",
+            "Um Anteile einer einzigen Zahl ohne Zeitbezug als Kreis zu zeigen",
+            "Um Namen alphabetisch zu sortieren",
+            "Um einfache Rechnungen ohne Daten darzustellen"
+          ]),
+          answer: "Um eine Entwicklung oder Veränderung über die Zeit zu zeigen",
+          reason: "Verbundene Punkte zeigen sofort, wann Werte steigen oder fallen."
+        };
+      }
+      case "G2.6":
+      case "G2.7": {
+        const labels = ["Aug", "Sep", "Okt", "Nov", "Dez"];
+        const vals = [rand(20, 40), rand(40, 70), rand(30, 55), rand(55, 85), rand(45, 75)];
+        const idx = rand(0, labels.length - 1);
+        return {
+          goalId, type: "number",
+          prompt: `Lies aus dem Liniendiagramm ab: Wie hoch war der Wert im Monat ${labels[idx]}?`,
+          svg: svgLineChart(labels, vals, "Ausleihen Schulbibliothek"),
+          unit: "Comics", answer: vals[idx], tol: 1, placeholder: "Wert ablesen",
+          reason: `Im Monat ${labels[idx]} liegt der Punkt bei ${vals[idx]}.`
+        };
+      }
+      case "G2.8": {
+        const labels = ["Aug", "Sep", "Okt", "Nov", "Dez"];
+        const vals = [30, 50, 45, 80, 35];
+        return {
+          goalId, type: "single",
+          prompt: "Zwischen welchen zwei Monaten ist die stärkste Abnahme zu sehen?",
+          svg: svgLineChart(labels, vals, "Verlauf"),
+          options: shuffle(["Aug → Sep", "Sep → Okt", "Okt → Nov", "Nov → Dez"]),
+          answer: "Nov → Dez",
+          reason: "Von Nov (80) auf Dez (35) fällt die Linie um 45."
+        };
+      }
+      default:
+        return generateTask("G1.2");
+    }
+  }
+
+  function buildFixedTest(id, title, goalIds) {
+    const tasks = goalIds.map((gid, i) => {
+      const t = generateTask(gid);
+      t.id = `${id}_${i}`;
+      return t;
+    });
+    return { id, title, tasks };
+  }
+
+  // Feste Vergleichstests deterministisch halten
+  const FIXED_TESTS = [
+    {
+      id: "blatt1",
+      title: "Prüfung Blatt 1: Grössen, Zeit & Prozente (12 Aufgaben)",
+      goals: GOALS.filter(g => g.sheet === 1).map(g => g.id),
+      fixedTasks: [
+        { goalId: "G1.1", type: "single", prompt: "Welche Masseinheit passt am besten zur Höhe einer Tür?", options: ["mm", "cm", "m", "km"], answer: "m", reason: "Eine Tür ist ca. 2 m hoch." },
+        { goalId: "G1.2", type: "number", prompt: "Wandle um: 3700 m = ____ km", unit: "km", answer: 3.7, tol: 0.001, placeholder: "z.B. 1.2", reason: "3700 ÷ 1000 = 3.7 km." },
+        { goalId: "G1.3", type: "single", prompt: "Welche Masseinheit passt am besten zum Inhalt eines Teelöffels?", options: ["ml", "dl", "l", "hl"], answer: "ml", reason: "Ein Teelöffel fasst ca. 5 ml." },
+        { goalId: "G1.4", type: "number", prompt: "Wandle um: 40 cl = ____ l", unit: "l", answer: 0.4, tol: 0.001, placeholder: "z.B. 0.5", reason: "40 ÷ 100 = 0.4 l." },
+        { goalId: "G1.5", type: "single", prompt: "Welche Gewichtseinheit passt am besten für ein Velo?", options: ["mg", "g", "kg", "t"], answer: "kg", reason: "Ein Velo wiegt rund 14 kg." },
+        { goalId: "G1.6", type: "number", prompt: "Wandle um: 1.4 kg = ____ g", unit: "g", answer: 1400, tol: 0.001, placeholder: "z.B. 1000", reason: "1.4 · 1000 = 1400 g." },
+        { goalId: "G1.7", type: "single", prompt: "Wo ist unsere Zeitmessung 60-teilig?", options: ["Sekunden → Minuten → Stunden", "Stunden → Tage", "Tage → Wochen", "Jahre → Jahrzehnt"], answer: "Sekunden → Minuten → Stunden", reason: "60 s = 1 min, 60 min = 1 h." },
+        { goalId: "G1.8", type: "number", prompt: "Wandle um: 3.5 h = ____ min", unit: "min", answer: 210, tol: 0.001, placeholder: "Zahl", reason: "3.5 · 60 = 210 min." },
+        { goalId: "G1.9", type: "text", prompt: "Addiere (Format mm:ss): 8:36 + 11:47", answer: "20:23", placeholder: "z.B. 12:34", reason: "8+11=19 min, 36+47=83 s = 1 min 23 s → 20:23." },
+        { goalId: "G1.10", type: "single", prompt: "Das Ganze auf dem Anteilsstab entspricht...", options: ["10%", "50%", "100%", "1000%"], answer: "100%", reason: "Das Ganze ist immer 100%." },
+        { goalId: "G1.11", type: "number", prompt: "Berechne: 15% von 4.2 g = ____ mg", unit: "mg", answer: 630, tol: 0.1, placeholder: "Zahl", reason: "15% von 4.2 g = 0.63 g = 630 mg." },
+        { goalId: "G1.12", type: "text", prompt: "Schreibe 35% als gekürzten Bruch (z/n):", answer: "7/20", placeholder: "z.B. 1/2", reason: "35/100 gekürzt mit 5 ergibt 7/20." }
+      ]
+    },
+    {
+      id: "blatt2",
+      title: "Prüfung Blatt 2: Daten, Diagramme & Brüche (8 Aufgaben)",
+      goals: GOALS.filter(g => g.sheet === 2).map(g => g.id),
+      fixedTasks: [
+        { goalId: "G2.1", type: "number", prompt: "Strichliste: 6 Äpfel, 8 Gipfeli, 3 Nüsse, 5 Joghurt, 2 Riegel. Gesamtzahl?", unit: "Personen", answer: 24, tol: 0, placeholder: "Summe", reason: "6+8+3+5+2 = 24." },
+        { goalId: "G2.2", type: "number", prompt: "Wie hoch ist die Säule «Gipfeli»?", svg: svgBarChart(["Apfel","Gipfeli","Nüsse","Joghurt","Riegel"],[6,8,3,5,2],"Lieblings-Znüni"), unit: "Personen", answer: 8, tol: 0, placeholder: "Zahl", reason: "Gipfeli hat den Wert 8." },
+        { goalId: "G2.3", type: "single", prompt: "Stimmt die Aussage zum Diagramm (Total 24): «Ein Viertel isst am liebsten Äpfel»?", svg: svgBarChart(["Apfel","Gipfeli","Nüsse","Joghurt","Riegel"],[6,8,3,5,2],"Lieblings-Znüni"), options: ["Richtig", "Falsch"], answer: "Richtig", reason: "6/24 = 1/4." },
+        { goalId: "G2.4", type: "number", prompt: "Berechne: 2/3 von 21", unit: "", answer: 14, tol: 0, placeholder: "Zahl", reason: "21 ÷ 3 = 7; 7 · 2 = 14." },
+        { goalId: "G2.5", type: "single", prompt: "Wofür nutzt man ein Liniendiagramm?", options: ["Um Veränderungen über die Zeit zu zeigen", "Um Text zu gliedern", "Um nur eine einzige Zahl darzustellen", "Um Namen zu sortieren"], answer: "Um Veränderungen über die Zeit zu zeigen", reason: "Es zeigt Verläufe und Trends." },
+        { goalId: "G2.6", type: "number", prompt: "Lies im Liniendiagramm den Wert im Monat September ab:", svg: svgLineChart(["Aug","Sep","Okt","Nov","Dez"],[48,62,55,71,84],"Comics"), unit: "Comics", answer: 62, tol: 1, placeholder: "Zahl", reason: "September = 62." },
+        { goalId: "G2.7", type: "number", prompt: "Lies im Liniendiagramm den Wert im Monat November ab:", svg: svgLineChart(["Aug","Sep","Okt","Nov","Dez"],[48,62,55,71,84],"Comics"), unit: "Comics", answer: 71, tol: 1, placeholder: "Zahl", reason: "November = 71." },
+        { goalId: "G2.8", type: "single", prompt: "Zwischen welchen Monaten steigt die Linie am stärksten?", svg: svgLineChart(["Aug","Sep","Okt","Nov","Dez"],[48,62,55,71,84],"Comics"), options: ["Aug → Sep", "Sep → Okt", "Okt → Nov", "Nov → Dez"], answer: "Okt → Nov", reason: "Von 55 auf 71 ist eine Zunahme von +16." }
+      ]
+    }
+  ];
+
+  function checkAnswer(task, userVal) {
+    if (task.type === "number") {
+      const n = parseNum(userVal);
+      if (isNaN(n)) return false;
+      return Math.abs(n - task.answer) <= (task.tol ?? 0.001);
+    }
+    if (task.type === "text") {
+      return normText(userVal) === normText(task.answer);
+    }
+    return userVal === task.answer;
+  }
+
+  function renderNav() {
+    const nav = document.getElementById("nav-bar");
+    const mCount = state.openMistakes.length;
+    const tabs = [
+      { id: "overview", label: "Übersicht" },
+      { id: "learn", label: "Lernen" },
+      { id: "practice", label: "Üben" },
+      { id: "tests", label: "Prüfungen" },
+      { id: "repeat", label: `Wiederholen${mCount > 0 ? `<span class="badge">${mCount}</span>` : ""}` },
+      { id: "oral", label: "Mündlich" }
+    ];
+    nav.innerHTML = tabs.map(t => `<button type="button" class="${currentTab === t.id ? "active" : ""}" data-tab="${t.id}">${t.label}</button>`).join("");
+    nav.querySelectorAll("button").forEach(btn => {
+      btn.onclick = () => {
+        if (activeTest && activeTest.timerId && !activeTest.finished) {
+          if (!confirm("Prüfung läuft noch. Wirklich abbrechen?")) return;
+          clearInterval(activeTest.timerId);
+          activeTest = null;
+        }
+        currentTab = btn.dataset.tab;
+        render();
+      };
+    });
+  }
+
+  function render() {
+    renderNav();
+    const app = document.getElementById("app");
+    if (currentTab === "overview") renderOverview(app);
+    else if (currentTab === "learn") renderLearn(app);
+    else if (currentTab === "practice") renderPractice(app);
+    else if (currentTab === "tests") renderTests(app);
+    else if (currentTab === "repeat") renderRepeat(app);
+    else if (currentTab === "oral") renderOral(app);
+
+    app.innerHTML += `<div class="footer-note no-print">
+      <span>💾 Dein Fortschritt wird <strong>nur lokal auf diesem Gerät</strong> im Browser gespeichert.</span>
+      <div class="row">
+        <button class="btn btn-sm" type="button" onclick="window.print()">🖨️ Seite drucken</button>
+        <button class="btn btn-sm ${deleteConfirm ? "btn-danger" : ""}" type="button" id="reset-btn">
+          ${deleteConfirm ? "Wirklich alles löschen?" : "Fortschritt löschen"}
+        </button>
+      </div>
+    </div>`;
+
+    const rb = document.getElementById("reset-btn");
+    if (rb) rb.onclick = () => {
+      if (!deleteConfirm) { deleteConfirm = true; render(); return; }
+      state = defaultState();
+      saveState();
+      deleteConfirm = false;
+      practiceTask = null;
+      activeTest = null;
+      render();
+    };
+  }
+
+  function renderOverview(app) {
+    const mCount = state.openMistakes.length;
+    let html = `<div class="card">
+      <h1>Lernziele: M-1Ea-Mr Daten, Grössen und Prozente</h1>
+      <p class="muted">Übe alle 20 «Ich kann…»-Ziele aus beiden Blättern. Ein Ziel gilt als <strong>sicher</strong>, wenn die letzten 3 Antworten richtig waren und keine Fehler offen sind.</p>
+    </div>`;
+    if (mCount > 0) {
+      html += `<div class="notice between">
+        <span><strong>${mCount} offene${mCount === 1 ? "r Fehler" : " Fehler"}</strong> warten auf das Fehlertraining.</span>
+        <button class="btn btn-primary btn-sm" type="button" id="start-mist-btn">Fehlertraining starten</button>
+      </div>`;
+    }
+    html += `<h2>Blatt 1: Grössen, Zeit & Prozente</h2><div class="grid">`;
+    GOALS.filter(g => g.sheet === 1).forEach(g => { html += goalCardHtml(g); });
+    html += `</div><h2 style="margin-top:1.25rem;">Blatt 2: Daten, Diagramme & Brüche</h2><div class="grid">`;
+    GOALS.filter(g => g.sheet === 2).forEach(g => { html += goalCardHtml(g); });
+    html += `</div>`;
+    app.innerHTML = html;
+
+    const sm = document.getElementById("start-mist-btn");
+    if (sm) sm.onclick = () => startMistakeTraining();
+    app.querySelectorAll("[data-practice]").forEach(b => {
+      b.onclick = () => {
+        isMistakeMode = false;
+        practiceGoalId = b.dataset.practice;
+        practiceTask = generateTask(practiceGoalId);
+        practiceFeedback = null;
+        currentTab = "practice";
+        render();
+      };
+    });
+    app.querySelectorAll("[data-learn]").forEach(b => {
+      b.onclick = () => { currentTab = "learn"; render(); };
+    });
+  }
+
+  function goalCardHtml(g) {
+    const st = goalStats(g.id);
+    const stat = goalStatus(g.id);
+    const pct = Math.min(100, ((st.correctCount || 0) / 10) * 100);
+    return `<div class="card goal-card" style="--goal-color:${g.color};">
+      <div>
+        <div class="between">
+          <strong>${g.id}</strong>
+          <span class="pill ${stat.cls}">${stat.label}</span>
+        </div>
+        <p style="margin-top:0.35rem;font-size:0.95rem;">Ich kann… ${g.text}</p>
+        <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%;background:${g.color};"></div></div>
+        <div class="muted" style="font-size:0.82rem;">${Math.min(st.correctCount || 0, 10)} / 10 richtige Antworten</div>
+      </div>
+      <div class="row">
+        <button class="btn btn-primary btn-sm" type="button" data-practice="${g.id}">Üben</button>
+        <button class="btn btn-sm" type="button" data-learn="${g.id}">Lernen</button>
+      </div>
+    </div>`;
+  }
+
+  function renderLearn(app) {
+    let html = `<div class="card">
+      <h1>Lernlabor & Merkhilfen</h1>
+      <p class="muted">Probiere den interaktiven Anteilsstab aus und nutze die kompakten Merkhilfen zu allen Lernzielen.</p>
+      <div style="margin-top:0.9rem;padding:0.9rem;background:var(--bg);border-radius:10px;border:1px solid var(--border);">
+        <div class="between"><strong>Interaktiver Anteilsstab:</strong> <span id="stab-label">50% = 1/2</span></div>
+        <input type="range" id="stab-range" min="0" max="100" step="5" value="50" style="width:100%;margin:0.6rem 0;">
+        <div style="height:28px;background:var(--border);border-radius:8px;overflow:hidden;">
+          <div id="stab-fill" style="height:100%;width:50%;background:var(--primary);transition:width 0.1s;"></div>
+        </div>
+        <p class="muted" id="stab-desc" style="margin-top:0.4rem;">Bei 160 cm Körpergrösse entspricht das 80 cm.</p>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Umrechnungs-Treppe & Stolperfallen</h2>
+      <table>
+        <tr><th>Grösse</th><th>Wichtige Umrechnungen</th><th>Typische Falle</th></tr>
+        <tr><td>Längen</td><td>1 km = 1000 m · 1 m = 100 cm · 1 cm = 10 mm</td><td>0.4 m = 40 cm (nicht 4 cm)</td></tr>
+        <tr><td>Hohlmasse</td><td>1 hl = 100 l · 1 l = 10 dl = 100 cl = 1000 ml</td><td>40 cl = 0.4 l (nicht 4 l)</td></tr>
+        <tr><td>Gewichte</td><td>1 t = 1000 kg · 1 kg = 1000 g · 1 g = 1000 mg</td><td>1.4 kg = 1400 g (nicht 14 g)</td></tr>
+        <tr><td>Zeit</td><td>1 h = 60 min · 1 min = 60 s · 1 Tag = 24 h</td><td>0.5 h = 30 min (nicht 50 min)</td></tr>
+      </table>
+    </div>
+    <div class="grid">
+      ${GOALS.map(g => `<div class="card goal-card" style="--goal-color:${g.color};">
+        <div><strong>${g.id}</strong><p style="font-size:0.9rem;margin:0.25rem 0;">${g.text}</p>
+        <p class="muted" style="font-size:0.86rem;">💡 ${g.tip}</p></div>
+      </div>`).join("")}
+    </div>`;
+    app.innerHTML = html;
+
+    const r = document.getElementById("stab-range");
+    if (r) r.oninput = () => {
+      const p = Number(r.value);
+      const d = gcd(p, 100);
+      const frac = p === 0 ? "0" : `${p/d}/${100/d}`;
+      document.getElementById("stab-fill").style.width = `${p}%`;
+      document.getElementById("stab-label").textContent = `${p}% = ${frac}`;
+      document.getElementById("stab-desc").textContent = `Bei 160 cm Körpergrösse entspricht das ${Math.round(160 * p / 100)} cm.`;
+    };
+  }
+
+  function startMistakeTraining() {
+    if (state.openMistakes.length === 0) return;
+    isMistakeMode = true;
+    mistTrainingQueue = state.openMistakes.slice();
+    practiceTask = mistTrainingQueue[0];
+    practiceGoalId = practiceTask.goalId;
+    practiceFeedback = null;
+    currentTab = "practice";
+    render();
+  }
+
+  function renderPractice(app) {
+    if (!practiceGoalId) practiceGoalId = GOALS[0].id;
+    if (!practiceTask) practiceTask = generateTask(practiceGoalId);
+    const goal = GOALS.find(g => g.id === practiceGoalId) || GOALS[0];
+
+    let html = `<div class="card">
+      <div class="between">
+        <div>
+          <strong>${isMistakeMode ? "Fehlertraining" : `Üben: ${goal.id}`}</strong>
+          <span class="pill pill-new" style="margin-left:0.5rem;">Serie: ${practiceStreak}</span>
+        </div>
+        ${!isMistakeMode ? `<select id="goal-select" class="input-box" style="max-width:260px;min-height:38px;padding:0.3rem 0.5rem;font-size:0.9rem;">
+          ${GOALS.map(g => `<option value="${g.id}" ${g.id===practiceGoalId?"selected":""}>${g.id}: ${g.text.slice(0,36)}…</option>`).join("")}
+        </select>` : `<span class="muted">Noch ${mistTrainingQueue.length} Fehler</span>`}
+      </div>
+    </div>
+    <div class="card">
+      <p style="font-size:1.1rem;font-weight:600;margin-bottom:0.65rem;">${practiceTask.prompt}</p>
+      ${practiceTask.svg ? `<div class="svg-wrap">${practiceTask.svg}</div>` : ""}
+      <div id="answer-area"></div>
+      <div class="row" style="margin-top:0.9rem;">
+        ${!practiceFeedback ? `<button class="btn btn-primary" type="button" id="check-btn">Prüfen</button>` : `<button class="btn btn-primary" type="button" id="next-btn">Nächste Aufgabe →</button>`}
+      </div>
+      ${practiceFeedback ? `<div class="feedback ${practiceFeedback.cls}">
+        <strong>${practiceFeedback.title}</strong><br>${practiceFeedback.msg}
+      </div>` : ""}
+    </div>`;
+    app.innerHTML = html;
+
+    const sel = document.getElementById("goal-select");
+    if (sel) sel.onchange = () => {
+      practiceGoalId = sel.value;
+      practiceTask = generateTask(practiceGoalId);
+      practiceFeedback = null;
+      render();
+    };
+
+    const area = document.getElementById("answer-area");
+    let chosenOpt = null;
+    if (practiceTask.type === "single") {
+      area.innerHTML = practiceTask.options.map((opt, i) => {
+        let cls = "option-btn";
+        if (practiceFeedback) {
+          if (opt === practiceTask.answer) cls += " correct";
+          else if (opt === practiceFeedback.userVal) cls += " wrong";
+        }
+        return `<button type="button" class="${cls}" data-opt="${opt}" style="margin-bottom:0.45rem;" ${practiceFeedback?"disabled":""}>${opt}</button>`;
+      }).join("");
+      area.querySelectorAll("button").forEach(b => {
+        b.onclick = () => {
+          chosenOpt = b.dataset.opt;
+          area.querySelectorAll("button").forEach(x => x.classList.remove("selected"));
+          b.classList.add("selected");
+        };
+      });
+    } else {
+      area.innerHTML = `<div class="row">
+        <input type="text" id="prac-input" class="input-box" placeholder="${practiceTask.placeholder || "Antwort"}" ${practiceFeedback?"disabled":""} value="${practiceFeedback ? (practiceFeedback.userVal || "") : ""}">
+        ${practiceTask.unit ? `<strong>${practiceTask.unit}</strong>` : ""}
+      </div>`;
+    }
+
+    const cb = document.getElementById("check-btn");
+    if (cb) cb.onclick = () => {
+      const val = practiceTask.type === "single" ? chosenOpt : (document.getElementById("prac-input")?.value || "").trim();
+      if (!val) {
+        practiceFeedback = { cls: "warn", title: "Bitte gib eine Antwort ein.", msg: "Leere Antworten werden nicht als falsch gewertet." };
+        render();
+        return;
+      }
+      const ok = checkAnswer(practiceTask, val);
+      recordAnswer(practiceTask, ok);
+      if (ok) {
+        practiceStreak++;
+        if (isMistakeMode) mistTrainingQueue.shift();
+        practiceFeedback = { cls: "ok", title: "Richtig! ✓", msg: practiceTask.reason, userVal: val };
+      } else {
+        practiceStreak = 0;
+        if (isMistakeMode) {
+          const item = mistTrainingQueue.shift();
+          mistTrainingQueue.push(item);
+        }
+        practiceFeedback = { cls: "err", title: `Leider falsch. Richtige Antwort: ${practiceTask.answer}${practiceTask.unit?" "+practiceTask.unit:""}`, msg: practiceTask.reason, userVal: val };
+      }
+      render();
+    };
+
+    const nb = document.getElementById("next-btn");
+    if (nb) nb.onclick = () => {
+      practiceFeedback = null;
+      if (isMistakeMode) {
+        if (mistTrainingQueue.length === 0) { isMistakeMode = false; currentTab = "overview"; render(); return; }
+        practiceTask = mistTrainingQueue[0];
+        practiceGoalId = practiceTask.goalId;
+      } else {
+        practiceTask = generateTask(practiceGoalId);
+      }
+      render();
+    };
+  }
+
+  function renderTests(app) {
+    if (activeTest) {
+      if (activeTest.finished) renderTestResult(app);
+      else renderActiveTest(app);
+      return;
+    }
+    let html = `<div class="card">
+      <h1>Prüfungsmodus (45 Minuten)</h1>
+      <p class="muted">Lösungen erscheinen erst am Ende. Die Schweizer Note wird auf halbe Noten gerundet: Note = Punkte ÷ Max · 5 + 1.</p>
+    </div><div class="grid">`;
+    FIXED_TESTS.forEach(ft => {
+      const res = state.testResults[ft.id];
+      html += `<div class="card">
+        <h3>${ft.title}</h3>
+        <p class="muted">Feste Aufgaben zum Vergleichen deiner Fortschritte.</p>
+        ${res ? `<p style="margin:0.4rem 0;"><strong>Letztes Ergebnis:</strong> ${res.score}/${res.max} (${res.pct}%) · Note <strong>${res.grade}</strong></p>` : `<p class="muted" style="margin:0.4rem 0;">Noch nicht gelöst</p>`}
+        <button class="btn btn-primary" type="button" data-start-fixed="${ft.id}">Prüfung starten</button>
+      </div>`;
+    });
+    const mixRes = state.testResults["mixed"];
+    html += `<div class="card">
+      <h3>Gemischte Gesamtprüfung (Alle 20 Lernziele)</h3>
+      <p class="muted">Jedes Mal neue zufällige Aufgaben aus Blatt 1 und Blatt 2.</p>
+      ${mixRes ? `<p style="margin:0.4rem 0;"><strong>Letztes Ergebnis:</strong> ${mixRes.score}/${mixRes.max} (${mixRes.pct}%) · Note <strong>${mixRes.grade}</strong></p>` : `<p class="muted" style="margin:0.4rem 0;">Noch nicht gelöst</p>`}
+      <button class="btn btn-primary" type="button" id="start-mixed">Gesamtprüfung starten</button>
+    </div></div>`;
+    app.innerHTML = html;
+
+    app.querySelectorAll("[data-start-fixed]").forEach(b => {
+      b.onclick = () => {
+        const ft = FIXED_TESTS.find(x => x.id === b.dataset.startFixed);
+        beginTest(ft.id, ft.title, ft.fixedTasks.map(t => Object.assign({}, t)));
+      };
+    });
+    document.getElementById("start-mixed").onclick = () => {
+      const tasks = GOALS.map(g => generateTask(g.id));
+      beginTest("mixed", "Gemischte Gesamtprüfung (20 Aufgaben)", tasks);
+    };
+  }
+
+  function beginTest(id, title, tasks) {
+    activeTest = {
+      id, title, tasks, idx: 0,
+      answers: new Array(tasks.length).fill(""),
+      timeLeft: 45 * 60,
+      finished: false,
+      timerId: null
+    };
+    skipConfirm = false;
+    activeTest.timerId = setInterval(() => {
+      if (!activeTest || activeTest.finished) return;
+      activeTest.timeLeft--;
+      const tel = document.getElementById("test-timer");
+      if (tel) tel.textContent = formatTime(activeTest.timeLeft);
+      if (activeTest.timeLeft <= 0) finishTest();
+    }, 1000);
+    render();
+  }
+
+  function formatTime(sec) {
+    const m = Math.floor(sec / 60), s = sec % 60;
+    return `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+  }
+
+  function renderActiveTest(app) {
+    const t = activeTest.tasks[activeTest.idx];
+    const curVal = activeTest.answers[activeTest.idx];
+    let html = `<div class="card between">
+      <strong>${activeTest.title} – Aufgabe ${activeTest.idx+1} / ${activeTest.tasks.length}</strong>
+      <span class="pill pill-almost" id="test-timer">${formatTime(activeTest.timeLeft)}</span>
+    </div>
+    <div class="card">
+      <p style="font-size:1.1rem;font-weight:600;margin-bottom:0.65rem;">${t.prompt}</p>
+      ${t.svg ? `<div class="svg-wrap">${t.svg}</div>` : ""}
+      <div id="test-ans-area"></div>
+      ${skipConfirm ? `<div class="feedback warn">Keine Antwort eingegeben. Nochmals klicken zum Überspringen.</div>` : ""}
+      <div class="between" style="margin-top:1rem;">
+        <button class="btn" type="button" id="t-prev" ${activeTest.idx===0?"disabled":""}>← Zurück</button>
+        <div class="row">
+          <button class="btn btn-primary" type="button" id="t-next">${activeTest.idx === activeTest.tasks.length-1 ? "Prüfung abgeben" : "Weiter →"}</button>
+        </div>
+      </div>
+    </div>`;
+    app.innerHTML = html;
+
+    const area = document.getElementById("test-ans-area");
+    let chosen = curVal;
+    if (t.type === "single") {
+      area.innerHTML = t.options.map(opt => `<button type="button" class="option-btn ${opt===curVal?"selected":""}" data-opt="${opt}" style="margin-bottom:0.45rem;">${opt}</button>`).join("");
+      area.querySelectorAll("button").forEach(b => {
+        b.onclick = () => {
+          chosen = b.dataset.opt;
+          activeTest.answers[activeTest.idx] = chosen;
+          area.querySelectorAll("button").forEach(x => x.classList.remove("selected"));
+          b.classList.add("selected");
+          skipConfirm = false;
+        };
+      });
+    } else {
+      area.innerHTML = `<div class="row"><input type="text" id="test-input" class="input-box" placeholder="${t.placeholder||"Antwort"}" value="${curVal}"> ${t.unit?`<strong>${t.unit}</strong>`:""}</div>`;
+    }
+
+    document.getElementById("t-prev").onclick = () => {
+      if (t.type !== "single") activeTest.answers[activeTest.idx] = document.getElementById("test-input").value.trim();
+      activeTest.idx--;
+      skipConfirm = false;
+      render();
+    };
+    document.getElementById("t-next").onclick = () => {
+      const val = t.type === "single" ? chosen : document.getElementById("test-input").value.trim();
+      if (!val && !skipConfirm) { skipConfirm = true; render(); return; }
+      activeTest.answers[activeTest.idx] = val;
+      skipConfirm = false;
+      if (activeTest.idx === activeTest.tasks.length - 1) finishTest();
+      else { activeTest.idx++; render(); }
+    };
+  }
+
+  function finishTest() {
+    clearInterval(activeTest.timerId);
+    activeTest.finished = true;
+    let score = 0;
+    activeTest.tasks.forEach((t, i) => {
+      const ok = checkAnswer(t, activeTest.answers[i]);
+      if (ok) score++;
+      recordAnswer(t, ok);
+    });
+    const max = activeTest.tasks.length;
+    const pct = Math.round((score / max) * 100);
+    const grade = swissGrade(score, max);
+    state.testResults[activeTest.id] = { score, max, pct, grade, date: new Date().toLocaleDateString("de-CH") };
+    saveState();
+    render();
+  }
+
+  function renderTestResult(app) {
+    const res = state.testResults[activeTest.id];
+    const wrongCount = activeTest.tasks.filter((t, i) => !checkAnswer(t, activeTest.answers[i])).length;
+    let html = `<div class="card">
+      <h1>Ergebnis: ${activeTest.title}</h1>
+      <div class="row" style="margin:0.6rem 0;">
+        <span class="pill pill-ok" style="font-size:1rem;padding:0.4rem 0.8rem;">Note: ${res.grade}</span>
+        <strong>${res.score} / ${res.max} Punkte (${res.pct}%)</strong>
+      </div>
+      <div class="row" style="margin-top:0.8rem;">
+        ${wrongCount > 0 ? `<button class="btn btn-primary" type="button" id="res-repeat-btn">Meine Fehler wiederholen (${wrongCount})</button>` : ""}
+        <button class="btn" type="button" id="res-back-btn">Zurück zu Prüfungen</button>
+      </div>
+    </div>
+    <div class="card"><h2>Aufgaben-Übersicht</h2>
+      <table><tr><th>Nr.</th><th>Ziel</th><th>Deine Antwort</th><th>Richtig</th><th>Begründung</th></tr>
+      ${activeTest.tasks.map((t, i) => {
+        const uv = activeTest.answers[i] || "–";
+        const ok = checkAnswer(t, uv);
+        return `<tr><td>${i+1}</td><td>${t.goalId}</td><td style="color:${ok?"var(--ok)":"var(--err)"};font-weight:700;">${uv} ${ok?"✓":"✗"}</td><td>${t.answer}${t.unit?" "+t.unit:""}</td><td>${t.reason}</td></tr>`;
+      }).join("")}
+      </table>
+    </div>`;
+    app.innerHTML = html;
+
+    const rr = document.getElementById("res-repeat-btn");
+    if (rr) rr.onclick = () => { activeTest = null; startMistakeTraining(); };
+    document.getElementById("res-back-btn").onclick = () => { activeTest = null; render(); };
+  }
+
+  function renderRepeat(app) {
+    let html = `<div class="card">
+      <h1>Wiederholen & Fehlerübersicht</h1>
+      <p class="muted">Die letzten 6 Antworten pro Lernziel (✓ richtig, ✗ falsch).</p>
+    </div>`;
+    if (state.openMistakes.length > 0) {
+      html += `<div class="notice between">
+        <span><strong>${state.openMistakes.length} offene Fehler</strong> bereit zum Üben.</span>
+        <button class="btn btn-primary btn-sm" type="button" id="rep-mist-btn">Fehlertraining starten</button>
+      </div>`;
+    }
+    html += `<div class="grid">`;
+    GOALS.forEach(g => {
+      const st = goalStats(g.id);
+      const stat = goalStatus(g.id);
+      const marks = Array.from({length: 6}, (_, i) => {
+        const v = st.last6[i];
+        if (v === true) return `<span class="mark ok">✓</span>`;
+        if (v === false) return `<span class="mark err">✗</span>`;
+        return `<span class="mark">·</span>`;
+      }).join("");
+      html += `<div class="card goal-card" style="--goal-color:${g.color};">
+        <div>
+          <div class="between"><strong>${g.id}</strong><span class="pill ${stat.cls}">${stat.label}</span></div>
+          <p style="font-size:0.88rem;margin:0.25rem 0;">${g.text}</p>
+          <div class="marks">${marks}</div>
+        </div>
+        <button class="btn btn-sm" type="button" data-rep-go="${g.id}">Jetzt üben</button>
+      </div>`;
+    });
+    html += `</div>`;
+    app.innerHTML = html;
+
+    const rm = document.getElementById("rep-mist-btn");
+    if (rm) rm.onclick = () => startMistakeTraining();
+    app.querySelectorAll("[data-rep-go]").forEach(b => {
+      b.onclick = () => {
+        isMistakeMode = false;
+        practiceGoalId = b.dataset.repGo;
+        practiceTask = generateTask(practiceGoalId);
+        practiceFeedback = null;
+        currentTab = "practice";
+        render();
+      };
+    });
+  }
+
+  function renderOral(app) {
+    let html = `<div class="card">
+      <h1>Mündlich erklären</h1>
+      <p class="muted">Lies die Frage, erkläre die Antwort laut in ganzen Sätzen und decke dann die Musterantwort auf.</p>
+    </div><div class="grid">`;
+    ORAL_CARDS.forEach((c, idx) => {
+      const known = !!state.oralKnown[c.goalId];
+      html += `<div class="card">
+        <div class="between"><strong>${c.goalId}</strong><span class="pill ${known?"pill-ok":"pill-new"}">${known?"Gewusst":"Noch üben"}</span></div>
+        <p style="font-weight:700;margin:0.5rem 0;">${c.q}</p>
+        <div id="oral-ans-${idx}" style="display:none;padding:0.7rem;background:var(--bg);border-radius:8px;margin-bottom:0.6rem;font-size:0.92rem;">${c.a}</div>
+        <div class="row">
+          <button class="btn btn-sm" type="button" onclick="document.getElementById('oral-ans-${idx}').style.display='block'">Antwort zeigen</button>
+          <button class="btn btn-primary btn-sm" type="button" data-oral-ok="${c.goalId}">Gewusst</button>
+          <button class="btn btn-sm" type="button" data-oral-no="${c.goalId}">Üben</button>
+        </div>
+      </div>`;
+    });
+    html += `</div>`;
+    app.innerHTML = html;
+
+    app.querySelectorAll("[data-oral-ok]").forEach(b => {
+      b.onclick = () => { state.oralKnown[b.dataset.oralOk] = true; saveState(); render(); };
+    });
+    app.querySelectorAll("[data-oral-no]").forEach(b => {
+      b.onclick = () => { state.oralKnown[b.dataset.oralNo] = false; saveState(); render(); };
+    });
+  }
+
+  // Theme Toggle
+  const tt = document.getElementById("theme-toggle");
+  function applyTheme() {
+    if (state.theme === "dark") document.documentElement.setAttribute("data-theme", "dark");
+    else if (state.theme === "light") document.documentElement.setAttribute("data-theme", "light");
+    else document.documentElement.removeAttribute("data-theme");
+  }
+  tt.onclick = () => {
+    state.theme = state.theme === "dark" ? "light" : "dark";
+    saveState();
+    applyTheme();
+  };
+  applyTheme();
+  render();
+})();
+</script>
+</body>
+</html>
